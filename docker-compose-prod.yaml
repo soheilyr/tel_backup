@@ -1,0 +1,43 @@
+services:
+  postgres-prod:
+    image: postgres:15.10
+    container_name: tel-backup-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - dev-network
+
+  pgadmin-prod:
+    image: dpage/pgadmin4:8.14
+    container_name: tel-backup-pgadmin-prod
+    restart: always
+    env_file:
+      - .env
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "${PG_PORT}:80"
+    networks:
+      - dev-network
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+volumes:
+  postgres_data_dev:
+    name: postgres_data_dev_volume
+  static_volume:
+    name: static_dev_volume
+  pgadmin_data:
+    name: pgadmin_dev_volume
+
+
+networks:
+  dev-network:
